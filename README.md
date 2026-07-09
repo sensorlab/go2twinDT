@@ -6,15 +6,31 @@ This project combines a Unity 3D scene with Grafana dashboards to create an inte
 
 ### CREATE UNITY SCENE
 
-Start by creating a Unity project with your 3D object (e.g. a solar panel). The scene needs two-way communication with Grafana: Unity sends a `thingId` when the user clicks an object, and receives data back to update the visual state (optional).
+Start by creating a new project in Unity Hub — select the 3D (URP) template. Once the project opens, you will see the **Scene view** (the 3D viewport), the **Hierarchy** panel on the left (lists all objects in the scene), the **Inspector** panel on the right (shows properties of the selected object), and the **Project** panel at the bottom (your file browser for assets).
 
-In Assets, create the folder `/Plugins/WebGL/` and place `GrafanaBridge.jslib` inside it. This bridge enables communication between the Unity WebGL build and Grafana.
+Import your 3D model (e.g. a solar panel) by dragging the file into the Project panel. Then drag it from the Project panel into the Scene view to place it in the scene. It will also appear in the Hierarchy.
 
-Create a `/my_scripts` folder in the Project area. Each C# script controls one aspect of object behaviour — create one via right click → Create → Scripting → Empty C# Script. The key function to implement is `onMouseDown` (triggers when the user clicks the object, returns its `thingId` and highlights it). You can use the already written script `PartLogic` for that.
+**Grafana bridge**
 
-To attach a script to an object, select the object → Inspector → Add Component. For click detection to work, also add a **Box Collider** component. Each object's `thingId` is a `[SerializeField]` — set it directly in the Inspector per object.
+The scene communicates with Grafana via a JavaScript bridge. In the Project panel, create the folder path `Assets/Plugins/WebGL/` and place the file `GrafanaBridge.jslib` inside it. This file defines the JavaScript functions that allow Unity and Grafana to exchange data when the build runs in the browser.
 
-For camera rotation around the scene, select the Main Camera, add the `OrbitCamera` script via Inspector, and set the Target to your object. Two additional scripts handle the rest: `SelectionManager` for visual highlighting on click, and `NameLabel` for showing the object name.
+**Scripts**
+
+Scripts define how objects behave. In the Project panel, create a folder `/my_scripts`. To create a new script, right click inside it → Create → Scripting → Empty C# Script. Each script is a C# class — you write methods inside it that Unity calls automatically at the right moment. All scripts needed for this project are already provided in the `/my_scripts` folder of this repository, but you are free to write your own.
+
+The key method to implement is `onMouseDown`, which Unity calls when the user clicks the object. It should send the object's `thingId` to Grafana (via `GrafanaBridge.jslib`) and visually highlight the object. You can use the already written script `PartLogic.cs` for this.
+
+To attach a script to an object, select the object in the Hierarchy, then in the Inspector click **Add Component** and search for your script name. For click detection to work, the object also needs a collider — add a **Box Collider** the same way via Add Component.
+
+Each object has a `thingId` field marked as `[SerializeField]`, which means it appears in the Inspector — this functionality is implemented in `PartLogic.cs`. Select the object, find the script component in the Inspector, and type the `thingId` value directly there — no code change needed. The value must exactly match the thing ID used in the Ditto API call (e.g. `org.eclipse.ditto:pv-panel-01`).
+
+**Camera rotation**
+
+To allow the user to orbit the camera around the scene, select **Main Camera** in the Hierarchy. In the Inspector, click Add Component and add the `OrbitCamera.cs` script. A Target field will appear — select your 3D object.
+
+**Additional scripts**
+
+Two more scripts complete the interaction: `SelectionManager.cs` (attach to an empty GameObject in the Hierarchy — it manages which object is currently highlighted) and `NameLabel.cs` (attach to each object to show its name as a label in the scene - font size and offset are `[SerializeField]` needed to be adjusted to your scene).
 
 ### BUILD
 
